@@ -1,8 +1,14 @@
 **Submission Header:** Problem 1 — High-Precision Bond Pricing Engine
+<<<<<<< HEAD
 **Candidate Name:** Saanya Garg
 **Institution & Roll Identifier:** VIT Bhopal University | 23BCE11295
 **GitHub Repository Link:** https://github.com/SaanyaGarg01/yubi-assignment
 **Target Commit Hash:** `9abe96334936b1328db30db5f219f2430ee9a439`
+=======
+**Candidate Name:** Saanya Garg (GitHub: `SaanyaGarg01`)
+**Institution & Roll Identifier:** [VIT BHOPAL UNIVERSITY | 23BCE11295 ]
+**GitHub Repository Link:** https://github.com/SaanyaGarg01/yubi-assignment
+>>>>>>> d9286c205c172ccd3e6db2fd3e7db68dc69b0743
 
 ## 1. Problem Definition
 Institutional fixed-income valuation demands deterministic cash-flow schedules, complex conventions (ICMA Rule 251 stubs, `30E/360_ISDA` termination, multi-centre holiday rolls, ex-coupon negative accrued), curve/option-adjusted risk analytics, primary-market demand elasticity, and million-bond/min batch throughput—while eliminating binary `float` rounding drift on monetary quantities.
