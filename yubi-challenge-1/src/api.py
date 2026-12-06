@@ -67,7 +67,8 @@ from trade_ticket import GLOBAL_ORDER_OMS
 
 _DATA_DIR = _SRC_DIR.parent / "data"
 _STATIC_DIR = _SRC_DIR / "static"
-_STATIC_DIR.mkdir(parents=True, exist_ok=True)
+if not _STATIC_DIR.exists():
+    _STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(
     title="Yubi Institutional Fixed-Income Quant & Elasticity Terminal",
