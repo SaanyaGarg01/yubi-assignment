@@ -1,0 +1,34 @@
+{
+  "instrument_id": "IN0020230085",
+  "issuer_type": "sovereign",
+  "currency": "INR",
+  "face_value": "1000.00",
+  "issue_date": "2023-08-14",
+  "maturity_date": "2033-08-14",
+  "settlement": {
+    "trade_date": "2025-02-10",
+    "settlement_days": 1
+  },
+  "coupon": {
+    "type": "fixed",
+    "rate": "0.0718",
+    "frequency": "semi_annual",
+    "day_count": "30E/360_ISDA"
+  },
+  "schedule_conventions": {
+    "calendar": "IN_MUMBAI",
+    "business_day_convention": "modified_following",
+    "accrual_convention": "unadjusted",
+    "generation_rule": "backward",
+    "end_of_month": true,
+    "record_date_days": 15
+  },
+  "redemption": {
+    "type": "bullet",
+    "redemption_price_pct": "100.0"
+  },
+  "pricing_conventions": {
+    "yield_compounding": "periodic",
+    "rounding_profile": "INDIA_FIMMDA"
+  }
+}

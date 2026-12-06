@@ -1,0 +1,15 @@
+{
+  "issue_name": "Yubi Demo Corp 5Y Senior Secured NCD (EBP Book)",
+  "target_crore": "500",
+  "issue_price_pct": "100.0",
+  "bids": [
+    {"investor_id": "SBI-MF-01", "bid_yield": "0.0765", "quantity_crore": "60"},
+    {"investor_id": "HDFC-LIFE-02", "bid_yield": "0.0775", "quantity_crore": "90"},
+    {"investor_id": "ICICI-PRU-03", "bid_yield": "0.0785", "quantity_crore": "120"},
+    {"investor_id": "AXIS-TREASURY-04", "bid_yield": "0.0792", "quantity_crore": "110"},
+    {"investor_id": "EPFO-MANDATE-05", "bid_yield": "0.0798", "quantity_crore": "150"},
+    {"investor_id": "KOTAK-MF-06", "bid_yield": "0.0805", "quantity_crore": "160"},
+    {"investor_id": "PNB-TREASURY-07", "bid_yield": "0.0815", "quantity_crore": "140"},
+    {"investor_id": "RETAIL-HNI-08", "bid_yield": "0.0828", "quantity_crore": "120"}
+  ]
+}

@@ -1,0 +1,43 @@
+instrument_id: INE001A07XYZ
+issuer_type: corporate
+currency: INR
+face_value: "100000.00"
+issue_date: 2024-01-15
+maturity_date: 2029-01-15
+settlement:
+  trade_date: 2025-02-10
+  settlement_days: 1
+coupon:
+  type: step_up
+  rate: "0.0825"
+  frequency: annual
+  day_count: ACT/365F
+  step_schedule:
+    - effective_date: 2026-01-15
+      rate: "0.0850"
+    - effective_date: 2028-01-15
+      rate: "0.0900"
+schedule_conventions:
+  calendar: IN_MUMBAI
+  business_day_convention: modified_following
+  accrual_convention: unadjusted
+  record_date_days: 15
+  ex_coupon_days: 0
+redemption:
+  type: amortising
+  redemption_price_pct: "100.0"
+  amortisation_schedule:
+    - date: 2027-01-15
+      principal_pct: "30.0"
+    - date: 2028-01-15
+      principal_pct: "30.0"
+    - date: 2029-01-15
+      principal_pct: "40.0"
+embedded_options:
+  call_schedule:
+    - date: 2027-01-15
+      price_pct: "100.50"
+      notice_days: 30
+pricing_conventions:
+  yield_compounding: periodic
+  rounding_profile: INDIA_FIMMDA

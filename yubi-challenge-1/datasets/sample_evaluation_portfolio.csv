@@ -1,0 +1,5 @@
+label,instrument_id,issuer_type,sector,credit_rating,issue_date,maturity_date,coupon_rate,ytm,notional_crore
+7.18% GS 2033,IN0020230085,sovereign,Sovereign,SOV,2023-08-14,2033-08-14,0.0718,0.0715,200
+HDFC 3Y NCD,INE001A0701,corporate,Financials,AAA,2024-01-15,2027-01-15,0.0790,0.0805,150
+NHAI 12Y Infra,INE906B0702,corporate,Infrastructure,AAA,2024-06-01,2036-06-01,0.0825,0.0840,120
+5Y ZCB Strip,IN-ZCB-2030,sovereign,Sovereign,SOV,2025-02-11,2030-02-11,0,0.0735,80

@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yubi Institutional Fixed-Income Quant &amp; Elasticity Terminal</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Navigation Sidebar">&#9776;</button>
+      <div class="logo">Y</div>
+      <div>
+        <div class="title">Yubi Fixed-Income Quant &amp; Elasticity Terminal</div>
+        <div class="subtitle">Deterministic Decimal(prec=28) Reference Core &bull; Int64 Fixed-Point Batch Engine</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <input id="globalSearchInput" class="global-search" placeholder="Search bond/preset (Ctrl+K)..." list="globalBondList" onchange="jumpToInstrument(this.value)" />
+      <datalist id="globalBondList"></datalist>
+      <button class="btn" onclick="openCommandPalette()" title="Universal Command Palette (Ctrl+K)">&#8984;K Palette</button>
+      <span class="pill green"><span class="dot-live"></span><span id="hdrStatus">ENGINE ONLINE</span></span>
+      <span class="pill" id="hdrProfile">INDIA_FIMMDA</span>
+      <span class="pill violet" id="hdrVersion">v0.3.0</span>
+      <span class="pill amber" id="hdrMktData">DEMO SNAPSHOT &bull; VALIDATED</span>
+      <span class="pill" id="hdrTimestamp">Last Calc: --</span>
+      <span class="pill violet" id="hdrHash" style="cursor:pointer" onclick="verifyDeterminism()" title="Click to verify bit-identical SHA-256">SHA-256: --</span>
+      <button class="btn teal" onclick="switchWorkspace('bench')">Benchmark Lab</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <details class="nav-group" open>
+        <summary>Core Workspaces (7) <span>&#9662;</span></summary>
+        <div class="nav-items">
+          <button class="ws-btn active" data-ws="command" onclick="switchWorkspace('command')"><span class="ws-ico">&#9635;</span>1. Quant Command Center</button>
+          <button class="ws-btn" data-ws="pricing" onclick="switchWorkspace('pricing')"><span class="ws-ico">&#9672;</span>2. Bond Pricing Engine</button>
+          <button class="ws-btn" data-ws="curves" onclick="switchWorkspace('curves')"><span class="ws-ico">&#8767;</span>3. Yield Curve Laboratory</button>
+          <button class="ws-btn" data-ws="cashflows" onclick="switchWorkspace('cashflows')"><span class="ws-ico">&#9776;</span>4. Cash Flow &amp; Audit</button>
+          <button class="ws-btn" data-ws="risk" onclick="switchWorkspace('risk')"><span class="ws-ico">&#9651;</span>5. Risk &amp; Scenario Analysis</button>
+          <button class="ws-btn" data-ws="demand" onclick="switchWorkspace('demand')"><span class="ws-ico">&#9670;</span>6. Demand &amp; Elasticity</button>
+          <button class="ws-btn" data-ws="portfolio" onclick="switchWorkspace('portfolio')"><span class="ws-ico">&#9638;</span>7. Portfolio Analytics</button>
+        </div>
+      </details>
+
+      <details class="nav-group" open>
+        <summary>Advanced Intelligence (12) <span>&#9662;</span></summary>
+        <div class="nav-items">
+          <button class="ws-btn" data-ws="xray" onclick="switchWorkspace('xray')"><span class="ws-ico">&#9881;</span>8. Bond X-Ray</button>
+          <button class="ws-btn" data-ws="digitaltwin" onclick="switchWorkspace('digitaltwin')"><span class="ws-ico">&#10697;</span>9. Bond Digital Twin</button>
+          <button class="ws-btn" data-ws="conventions" onclick="switchWorkspace('conventions')"><span class="ws-ico">&#9878;</span>10. Convention Analyzer</button>
+          <button class="ws-btn" data-ws="autopsy" onclick="switchWorkspace('autopsy')"><span class="ws-ico">&#9888;</span>11. Quant Autopsy</button>
+          <button class="ws-btn" data-ws="redteam" onclick="switchWorkspace('redteam')"><span class="ws-ico">&#9876;</span>12. Quant Red-Team</button>
+          <button class="ws-btn" data-ws="drift" onclick="switchWorkspace('drift')"><span class="ws-ico">&#8776;</span>13. Numerical Drift Obs.</button>
+          <button class="ws-btn" data-ws="race" onclick="switchWorkspace('race')"><span class="ws-ico">&#9889;</span>14. Engine Race Arena</button>
+          <button class="ws-btn" data-ws="reverse" onclick="switchWorkspace('reverse')"><span class="ws-ico">&#8634;</span>15. Reverse Pricing Solver</button>
+          <button class="ws-btn" data-ws="timemachine" onclick="switchWorkspace('timemachine')"><span class="ws-ico">&#9201;</span>16. Time Machine &amp; Attr.</button>
+          <button class="ws-btn" data-ws="regimes" onclick="switchWorkspace('regimes')"><span class="ws-ico">&#9729;</span>17. Market Regimes</button>
+          <button class="ws-btn" data-ws="compare" onclick="switchWorkspace('compare')"><span class="ws-ico">&#8644;</span>18. Smart Bond Comparison</button>
+          <button class="ws-btn" data-ws="tradeticket" onclick="switchWorkspace('tradeticket')"><span class="ws-ico">&#9998;</span>19. Smart Trade Ticket</button>
+        </div>
+      </details>
+
+      <details class="nav-group" open>
+        <summary>Engineering &amp; Reviewer Tools (6) <span>&#9662;</span></summary>
+        <div class="nav-items">
+          <button class="ws-btn" data-ws="bench" onclick="switchWorkspace('bench')"><span class="ws-ico">&#9883;</span>20. Performance Benchmark</button>
+          <button class="ws-btn" data-ws="validation" onclick="switchWorkspace('validation')"><span class="ws-ico">&#10003;</span>21. Validation Center</button>
+          <button class="ws-btn" data-ws="playground" onclick="switchWorkspace('playground')"><span class="ws-ico">{ }</span>22. Quant API Playground</button>
+          <button class="ws-btn" data-ws="observatory" onclick="switchWorkspace('observatory')"><span class="ws-ico">&#9673;</span>23. Engineering Observatory</button>
+          <button class="ws-btn" data-ws="challenges" onclick="switchWorkspace('challenges')"><span class="ws-ico">&#9733;</span>24. Quant Challenge Arena</button>
+          <button class="ws-btn" data-ws="reports" onclick="switchWorkspace('reports')"><span class="ws-ico">&#9782;</span>25. Institutional Reports</button>
+        </div>
+      </details>
+    </aside>
+
+    <main class="main-wrap">
+      <!-- 1. QUANT COMMAND CENTER (CENTRAL LANDING WORKSPACE) -->
+      <section class="workspace active" id="ws-command">
+        <div class="banner ok" style="margin-bottom:12px;">
+          <div><b>Yubi Institutional Fixed-Income Quant Terminal</b> &mdash; Deterministic Decimal(prec=28) Reference Core + Int64 Fixed-Point Batch Engine</div>
+          <div class="row" style="margin:0;">
+            <button class="btn primary" onclick="switchWorkspace('pricing')">Price a New Bond</button>
+            <button class="btn teal" onclick="switchWorkspace('bench'); startAsyncBenchmark();">Run Benchmark</button>
+            <button class="btn" onclick="switchWorkspace('validation'); runValidationCenter();">Execute Validation</button>
+            <button class="btn" onclick="switchWorkspace('redteam'); runRedTeamLab();">Quant Red-Team</button>
+            <button class="btn" onclick="switchWorkspace('compare')">Compare Bonds</button>
+            <button class="btn" onclick="switchWorkspace('cashflows')">Calculation History</button>
+          </div>
+        </div>
+
+        <div class="kpis kpis-5" id="cmdKpis"></div>
+
+        <div class="grid-eq" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="hdr">
+              <h3>Pricing Activity &amp; Latency History (Actual Requests)</h3>
+              <button class="btn" onclick="expandChart('cmdActivityChart', 'Pricing Activity & Latency History')">&#9974; Expand</button>
+            </div>
+            <div class="chart-wrap"><svg id="cmdActivityChart" class="chart" viewBox="0 0 540 200"></svg></div>
+          </div>
+          <div class="card">
+            <div class="hdr">
+              <h3>Instrument Category &amp; Success/Failure Distribution</h3>
+              <button class="btn" onclick="expandChart('cmdCategoryChart', 'Category & Status Distribution')">&#9974; Expand</button>
+            </div>
+            <div class="chart-wrap"><svg id="cmdCategoryChart" class="chart" viewBox="0 0 540 200"></svg></div>
+          </div>
+        </div>
+
+        <div class="grid-eq">
+          <div class="card">
+            <div class="hdr"><h3>Recent System Events &amp; Telemetry Stream</h3><button class="btn" onclick="loadCommandCenter()">Refresh</button></div>
+            <div class="terminal-log" id="cmdEventStream" style="max-height:220px;">Loading actual engine events...</div>
+          </div>
+          <div class="card">
+            <div class="hdr"><h3>Recent Calculation Audit History</h3><span class="subtitle" id="cmdFreshness">-</span></div>
+            <div class="tbl-wrap" style="max-height:220px;">
+              <table>
+                <thead><tr><th>Audit ID</th><th>Time</th><th>Instrument</th><th>Clean Px</th><th>YTM %</th><th>Hash</th></tr></thead>
+                <tbody id="cmdAuditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BOND PRICING ENGINE -->
+      <section class="workspace" id="ws-pricing">
+      <div class="grid-2">
+        <div class="card">
+          <div class="hdr">
+            <h2>Declarative Term-Sheet DSL</h2>
+            <span class="subtitle" id="instBadge">-</span>
+          </div>
+          <div class="presets" id="presetBar"></div>
+          <textarea id="tsInput" style="height:260px" spellcheck="false"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <div style="flex:1">
+              <div class="subtitle">Settlement</div>
+              <select id="qSettleDays" style="width:100%" onchange="syncQuickToJson()">
+                <option value="0">T+0</option>
+                <option value="1" selected>T+1 (India OTC)</option>
+                <option value="2">T+2 (Global)</option>
+              </select>
+            </div>
+            <div style="flex:1">
+              <div class="subtitle">Rounding Profile</div>
+              <select id="qRounding" style="width:100%" onchange="syncQuickToJson()">
+                <option value="INDIA_FIMMDA">INDIA_FIMMDA</option>
+                <option value="ICMA_EUROBOND">ICMA_EUROBOND</option>
+                <option value="US_TREASURY">US_TREASURY</option>
+                <option value="EXACT">EXACT (28d)</option>
+              </select>
+            </div>
+            <div style="width:85px">
+              <div class="subtitle">Ex-Cpn Days</div>
+              <input id="qExDays" type="number" min="0" max="30" value="0" style="width:100%" onchange="syncQuickToJson()" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <select id="mode" style="flex:1">
+              <option value="ytm">Yield &rarr; Price (decimal, e.g. 0.0715)</option>
+              <option value="clean_price">Clean Price &rarr; Yield (per 100)</option>
+              <option value="dirty_price">Dirty Price &rarr; Yield (per 100)</option>
+            </select>
+            <input id="valInput" value="0.0715" style="width:95px" />
+            <button class="btn primary" onclick="runPrice()">Price &amp; Audit</button>
+          </div>
+          <div class="row" style="margin-top:8px; justify-content:space-between;">
+            <label class="subtitle" style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="useCurve" checked onchange="runPrice()" /> Attach Sovereign &amp; OIS Curves
+            </label>
+            <div class="row" style="margin:0;">
+              <span class="subtitle">Vol (bps):</span>
+              <input id="oasVol" value="80" style="width:55px" onchange="runPrice()" />
+            </div>
+          </div>
+          <div id="errBox" class="err"></div>
+        </div>
+
+        <div class="card">
+          <div class="kpis" id="priceKpis"></div>
+          <div id="ytwBanner" class="banner warn" style="display:none;"></div>
+          <div class="hdr">
+            <h2>Price-Yield Convexity Profile (Clean &amp; Dirty / 100)</h2>
+            <div class="row" style="margin:0;">
+              <button class="btn" onclick="exportReport('valuation', 'csv')">Export CSV</button>
+              <button class="btn" onclick="exportReport('valuation', 'pdf')">Export PDF</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="pyChart" class="chart" viewBox="0 0 700 230"></svg>
+            <div id="pyTip" class="tooltip"></div>
+          </div>
+          <details class="explain-box" open>
+            <summary>Expandable Calculation Explanation &amp; Convention Audit</summary>
+            <div id="explainStructured" style="margin-top:8px;"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. YIELD CURVE LABORATORY -->
+    <section class="workspace" id="ws-curves">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Yield Curve Construction &amp; Scenario Controls</h2>
+          <span class="tag demo" id="curveSourceBadge">Demo Dataset</span>
+        </div>
+        <div class="row">
+          <div>
+            <div class="subtitle">Primary Curve</div>
+            <select id="curveDatasetSel" onchange="runCurveLab()"></select>
+          </div>
+          <div>
+            <div class="subtitle">Compare Curve</div>
+            <select id="curveCompareSel" onchange="runCurveLab()">
+              <option value="">None</option>
+            </select>
+          </div>
+          <div>
+            <div class="subtitle">Interpolation / Model</div>
+            <select id="curveInterpSel" onchange="runCurveLab()">
+              <option value="log_linear_df">Log-Linear DF (Flat Fwd)</option>
+              <option value="linear_zero">Linear Zero Rate</option>
+              <option value="linear_df">Linear Discount Factor</option>
+              <option value="cubic_spline">Cubic Spline (Natural C&sup2;)</option>
+              <option value="nelson_siegel">Nelson-Siegel Parametric</option>
+            </select>
+          </div>
+          <div>
+            <div class="subtitle">Parallel Shift (bps)</div>
+            <input id="curveParBps" type="number" value="0" step="5" style="width:85px" onchange="runCurveLab()" />
+          </div>
+          <div>
+            <div class="subtitle">2Y Twist (bps)</div>
+            <input id="curveShortBps" type="number" value="0" step="5" style="width:80px" onchange="runCurveLab()" />
+          </div>
+          <div>
+            <div class="subtitle">10Y Twist (bps)</div>
+            <input id="curveLongBps" type="number" value="0" step="5" style="width:80px" onchange="runCurveLab()" />
+          </div>
+          <button class="btn primary" style="align-self:flex-end" onclick="runCurveLab()">Build Curve</button>
+        </div>
+      </div>
+
+      <div class="kpis kpis-5" id="nsKpis"></div>
+
+      <div class="grid-eq" style="margin-bottom:14px;">
+        <div class="card">
+          <div class="hdr"><h3>Spot, Par, 6M Forward &amp; Nelson-Siegel Curves</h3></div>
+          <div class="chart-wrap">
+            <svg id="curveLabChart" class="chart" viewBox="0 0 540 240"></svg>
+            <div id="curveLabTip" class="tooltip"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Discount Factors &amp; Calibration Residuals (bps)</h3></div>
+          <div class="chart-wrap">
+            <svg id="dfResChart" class="chart" viewBox="0 0 540 240"></svg>
+            <div id="dfResTip" class="tooltip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>Underlying Market Instruments &amp; Residuals</h3></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Tenor (Y)</th><th>Type</th><th>Market Rate %</th><th>Model Rate %</th><th>Residual (bps)</th></tr></thead>
+              <tbody id="curveInstBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Market Data Management (CSV / JSON Import)</h3></div>
+          <div class="row" style="margin-bottom:6px;">
+            <input id="mktImportId" value="custom_curve_01" placeholder="Dataset ID" style="width:130px" />
+            <input id="mktImportName" value="Custom Corporate Curve" placeholder="Name" style="flex:1" />
+            <select id="mktImportFmt"><option value="csv">CSV</option><option value="json">JSON</option></select>
+            <button class="btn primary" onclick="importMarketData()">Import &amp; Validate</button>
+          </div>
+          <textarea id="mktImportText" style="height:125px">tenor_years,rate,instrument_type,frequency
+0.5,0.0660,deposit,2
+1,0.0680,par_bond,2
+3,0.0710,par_bond,2
+5,0.0735,par_bond,2
+10,0.0760,par_bond,2</textarea>
+          <div id="mktImportMsg" class="subtitle" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CASH FLOW & AUDIT -->
+    <section class="workspace" id="ws-cashflows">
+      <div class="banner ok" id="cfReconBanner"></div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Searchable, Sortable &amp; Expandable Cash-Flow Schedule</h2>
+          <div class="row" style="margin:0;">
+            <input id="cfSearch" placeholder="Filter date or amount..." oninput="renderCashFlowTable()" style="width:170px" />
+            <button class="btn" onclick="exportReport('cashflows', 'csv')">Export CSV</button>
+            <button class="btn" onclick="exportReport('cashflows', 'pdf')">Export PDF</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:380px;">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="sortCf('period')">#</th>
+                <th onclick="sortCf('accrual_start')">Accrual Start</th>
+                <th onclick="sortCf('accrual_end')">Accrual End</th>
+                <th onclick="sortCf('payment_date')">Payment Date</th>
+                <th onclick="sortCf('actual_days')">Days</th>
+                <th onclick="sortCf('dcf')">Year Frac</th>
+                <th onclick="sortCf('coupon_rate_pct')">Cpn %</th>
+                <th onclick="sortCf('coupon')">Coupon</th>
+                <th onclick="sortCf('principal')">Principal</th>
+                <th onclick="sortCf('total_cf')">Total CF</th>
+                <th onclick="sortCf('discount_rate_pct')">Disc %</th>
+                <th onclick="sortCf('df')">DF</th>
+                <th onclick="sortCf('pv')">PV (/100)</th>
+              </tr>
+            </thead>
+            <tbody id="cfAuditBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hdr">
+          <h3>Calculation Audit History &amp; Reproducible Replay</h3>
+          <button class="btn" onclick="loadAuditHistory()">Refresh Audit Log</button>
+        </div>
+        <div class="tbl-wrap" style="max-height:210px;">
+          <table>
+            <thead><tr><th>Audit ID</th><th>Timestamp (UTC)</th><th>Instrument</th><th>Settle</th><th>Profile</th><th>SHA-256</th><th>Clean / YTM</th><th>Action</th></tr></thead>
+            <tbody id="auditHistBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RISK & SCENARIO ANALYSIS -->
+    <section class="workspace" id="ws-risk">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Scenario &amp; Stress Controls</h2>
+          <div class="row" style="margin:0;">
+            <button class="btn" onclick="applyNamedScenario('bull_steepener')">Bull Steepener</button>
+            <button class="btn" onclick="applyNamedScenario('bear_steepener')">Bear Steepener</button>
+            <button class="btn" onclick="applyNamedScenario('bull_flattener')">Bull Flattener</button>
+            <button class="btn" onclick="applyNamedScenario('bear_flattener')">Bear Flattener</button>
+            <button class="btn" onclick="exportReport('scenario', 'csv')">Export CSV</button>
+            <button class="btn" onclick="exportReport('scenario', 'pdf')">Export PDF</button>
+          </div>
+        </div>
+        <div class="grid-3" style="grid-template-columns:repeat(4,1fr);">
+          <div><div class="subtitle">Parallel Shock: <b id="lblPar">+50 bps</b></div><input id="slPar" type="range" min="-250" max="250" step="5" value="50" style="width:100%" oninput="runScenario()" /></div>
+          <div><div class="subtitle">2s10s Twist: <b id="lblTwist">0 bps</b></div><input id="slTwist" type="range" min="-100" max="100" step="5" value="0" style="width:100%" oninput="runScenario()" /></div>
+          <div><div class="subtitle">Credit Spread Shock: <b id="lblSpread">0 bps</b></div><input id="slSpread" type="range" min="-150" max="150" step="5" value="0" style="width:100%" oninput="runScenario()" /></div>
+          <div><div class="subtitle">Notional (Rs Cr): <b id="lblNotional">100 Cr</b></div><input id="slNotional" type="range" min="10" max="1000" step="10" value="100" style="width:100%" oninput="runScenario()" /></div>
+        </div>
+      </div>
+
+      <div class="kpis" id="stressKpis"></div>
+
+      <div class="grid-eq" style="margin-bottom:14px;">
+        <div class="card">
+          <div class="hdr"><h3>Exact Repriced PnL vs. Duration Tangent</h3></div>
+          <div class="chart-wrap"><svg id="stressChart" class="chart" viewBox="0 0 540 230"></svg><div id="stressTip" class="tooltip"></div></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Key-Rate Duration Exposure (0.5Y &ndash; 30Y)</h3><span class="subtitle" id="krdSumLabel"></span></div>
+          <div class="chart-wrap"><svg id="krdChart" class="chart" viewBox="0 0 540 230"></svg><div id="krdTip" class="tooltip"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>Standard Shock Ladder (-200 to +200 bps)</h3></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Shock</th><th>Orig Px</th><th>Exact Px</th><th>Abs PnL (Cr)</th><th>% PnL</th><th>Dur Approx</th><th>Dur+Conv</th><th>Error (Cr)</th></tr></thead>
+              <tbody id="shockTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>2D Stress Heatmap (Yield Shock &times; Credit Spread, PnL Rs Cr)</h3></div>
+          <div id="stressHeatmap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DEMAND & ELASTICITY ENGINE -->
+    <section class="workspace" id="ws-demand">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Primary Bond Demand &amp; Price Elasticity Simulator</h2>
+          <div class="row" style="margin:0;">
+            <button class="btn active" id="demModeEbp" onclick="setDemandMode('ebp_logistic')">Observed EBP Book + Logistic</button>
+            <button class="btn" id="demModeConst" onclick="setDemandMode('constant_elasticity')">Configurable Model Q=Q0(P/P0)^(-&epsilon;)</button>
+          </div>
+        </div>
+        <div id="demandControlsEbp" class="row">
+          <span class="subtitle">Target Raise (Rs Cr):</span><input id="targetCr" value="500" style="width:90px" />
+          <span class="subtitle">Issue Price (%):</span><input id="issuePx" value="100.0" style="width:80px" />
+          <button class="btn primary" onclick="runDemand()">Solve Clearing Coupon &amp; Elasticity</button>
+        </div>
+        <div id="demandControlsConst" class="row" style="display:none;">
+          <div><div class="subtitle">Base Q0 (Cr)</div><input id="ceQ0" value="500" style="width:85px" /></div>
+          <div><div class="subtitle">Ref P0 (%)</div><input id="ceP0" value="100.0" style="width:80px" /></div>
+          <div><div class="subtitle">Price P (%)</div><input id="ceP" value="98.8" style="width:80px" /></div>
+          <div><div class="subtitle">Elasticity &epsilon;</div><input id="ceEps" value="2.5" style="width:75px" /></div>
+          <div><div class="subtitle">Liquidity Factor</div><input id="ceLiq" value="1.0" style="width:75px" /></div>
+          <div><div class="subtitle">Stress Factor</div><input id="ceStr" value="1.0" style="width:75px" /></div>
+          <div><div class="subtitle">Target Q (Cr)</div><input id="ceTgt" value="520" style="width:80px" /></div>
+          <button class="btn primary" style="align-self:flex-end" onclick="runDemand()">Simulate Model</button>
+        </div>
+      </div>
+
+      <div id="demandBanner" class="banner"></div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>Demand Curve Q(P) &amp; Revenue Proceeds</h3><span class="subtitle" id="fitLabel"></span></div>
+          <div class="chart-wrap"><svg id="demandChart" class="chart" viewBox="0 0 540 240"></svg><div id="demandTip" class="tooltip"></div></div>
+        </div>
+        <div class="card" id="demandRightCard">
+          <div class="hdr"><h3 id="demandRightTitle">EBP Investor Order Book</h3><button class="btn" id="addBidBtn" onclick="addBidRow()">+ Add Bid</button></div>
+          <div class="tbl-wrap" id="demandRightBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PORTFOLIO ANALYTICS -->
+    <section class="workspace" id="ws-portfolio">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Multi-Bond Portfolio Analytics &amp; CSV Blotter</h2>
+          <div class="row" style="margin:0;">
+            <button class="btn primary" onclick="runPortfolio()">Reprice Portfolio</button>
+            <button class="btn" onclick="exportReport('portfolio', 'csv')">Export CSV</button>
+            <button class="btn" onclick="exportReport('portfolio', 'pdf')">Export PDF</button>
+          </div>
+        </div>
+        <details style="margin-bottom:8px;">
+          <summary>Import Portfolio via CSV</summary>
+          <textarea id="portCsvInput" style="height:105px; margin-top:6px;">label,instrument_id,issuer_type,sector,credit_rating,issue_date,maturity_date,coupon_rate,ytm,notional_crore
+7.18% GS 2033,IN0020230085,sovereign,Sovereign,SOV,2023-08-14,2033-08-14,0.0718,0.0715,200
+HDFC 3Y NCD,INE001A0701,corporate,Financials,AAA,2024-01-15,2027-01-15,0.0790,0.0805,150
+NHAI 12Y Infra,INE906B0702,corporate,Infrastructure,AAA,2024-06-01,2036-06-01,0.0825,0.0840,120
+5Y ZCB Strip,IN-ZCB-2030,sovereign,Sovereign,SOV,2025-02-11,2030-02-11,0,0.0735,80</textarea>
+          <button class="btn teal" style="margin-top:6px;" onclick="importPortfolioCsv()">Load CSV Portfolio</button>
+        </details>
+        <div class="kpis kpis-5" id="portKpis"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Instrument</th><th>Sector / Rating</th><th>Notional</th><th>Clean Px</th><th>YTM %</th><th>Mod Dur</th><th>PV01 (L)</th><th>PV01 %</th><th>MV (Cr)</th><th>Wt %</th></tr></thead>
+            <tbody id="portBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>Maturity Ladder &amp; PV01 Exposure</h3></div>
+          <div class="chart-wrap"><svg id="ladderChart" class="chart" viewBox="0 0 540 220"></svg></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Sector &times; Rating Concentration &amp; Portfolio Stress (-200..+200 bps)</h3></div>
+          <div id="portConcBox" style="margin-bottom:10px;"></div>
+          <div class="tbl-wrap" style="max-height:160px;">
+            <table>
+              <thead><tr><th>Yield Shock</th><th>Repriced MV (Cr)</th><th>Portfolio PnL (Cr)</th><th>PnL %</th></tr></thead>
+              <tbody id="portStressBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PERFORMANCE BENCHMARK LAB -->
+    <section class="workspace" id="ws-bench">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>High-Throughput Benchmark Lab (Non-Blocking Background Runner)</h2>
+          <div class="row" style="margin:0;">
+            <button class="btn" onclick="exportReport('benchmark', 'csv')">Export CSV</button>
+            <button class="btn" onclick="exportReport('benchmark', 'pdf')">Export PDF</button>
+          </div>
+        </div>
+        <div class="row">
+          <div><div class="subtitle">Instruments</div>
+            <select id="benchN">
+              <option value="1000">1,000</option>
+              <option value="10000">10,000</option>
+              <option value="50000" selected>50,000</option>
+              <option value="100000">100,000</option>
+            </select>
+          </div>
+          <div><div class="subtitle">Workload</div>
+            <select id="benchWorkload">
+              <option value="standard">Standard Fixed (17 periods)</option>
+              <option value="mixed">Mixed Maturities &amp; Coupons</option>
+              <option value="complex">Complex Amortising (40 periods)</option>
+              <option value="concurrent">Concurrent Multi-Thread</option>
+            </select>
+          </div>
+          <div><div class="subtitle">Repeats</div><input id="benchRepeats" type="number" min="1" max="10" value="3" style="width:65px" /></div>
+          <div><div class="subtitle">Warm-up</div><select id="benchWarmup"><option value="true" selected>Yes</option><option value="false">No</option></select></div>
+          <button class="btn primary" style="align-self:flex-end" onclick="startAsyncBenchmark()">Launch Benchmark Job</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="benchProg"></div></div>
+        <div class="subtitle" id="benchStatusText">Ready. All metrics reflect actual engine execution.</div>
+      </div>
+
+      <div class="kpis kpis-5" id="benchKpis"></div>
+
+      <div class="card">
+        <div class="hdr"><h3>Historical Benchmark Runs</h3></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Job ID</th><th>Workload</th><th>Count</th><th>Time (s)</th><th>Throughput / sec</th><th>Speedup vs Naive</th><th>p50/p95/p99 (&mu;s)</th><th>CPU %</th><th>Peak Mem</th><th>Parity %</th></tr></thead>
+            <tbody id="benchHistBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. NUMERICAL VALIDATION & OBSERVATORY -->
+    <section class="workspace" id="ws-validation">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Engineering Observatory (Real-Time Process &amp; Engine Telemetry)</h2>
+          <button class="btn" onclick="refreshObservatory()">Refresh Telemetry</button>
+        </div>
+        <div class="kpis kpis-6" id="obsKpis"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Numerical Validation, Adversarial Edge Cases &amp; Decimal-vs-Int64 Parity</h2>
+          <div class="row" style="margin:0;">
+            <button class="btn primary" onclick="runValidationCenter()">Run All Validation Suites</button>
+            <button class="btn" onclick="exportReport('validation', 'csv')">Export CSV</button>
+            <button class="btn" onclick="exportReport('validation', 'pdf')">Export PDF</button>
+          </div>
+        </div>
+        <div id="parityNote" class="subtitle" style="margin-bottom:8px;"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Instrument</th><th>Decimal (28-dig) Clean</th><th>Int64 Batch Clean</th><th>Abs Error</th><th>Rel Error</th><th>YTM Err</th><th>Tolerance</th><th>Status</th></tr></thead>
+            <tbody id="parityBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>10 Core Mathematical &amp; Validation Invariants</h3><span class="tag pass" id="invBadge">-</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Invariant</th><th>Detail</th><th>Status</th></tr></thead><tbody id="invBody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>11 Adversarial Edge-Case Suite</h3><span class="tag pass" id="advBadge">-</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Adversarial Scenario</th><th>Detail</th><th>Status</th></tr></thead><tbody id="advBody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. BOND X-RAY — COMPLETE CALCULATION EXPLAINABILITY -->
+    <section class="workspace" id="ws-xray">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Bond X-Ray — 9-Stage Deterministic Calculation Pipeline &amp; Replay</h2>
+          <div class="row" style="margin:0;">
+            <span class="subtitle" id="xrayHashes">Input: - | Output: -</span>
+            <button class="btn primary" onclick="loadXRayWorkspace()">Trace Current Bond</button>
+            <button class="btn teal" onclick="replayXRaySnapshot()">Replay Input Snapshot</button>
+            <button class="btn" onclick="exportXRayJson()">Export Audit JSON</button>
+          </div>
+        </div>
+        <div class="kpis kpis-6" id="xraySummaryKpis"></div>
+        <div id="xrayReplayBanner" class="banner ok" style="display:none;"></div>
+        <div class="pipeline-grid" id="xrayPipelineGrid"></div>
+        <div class="explain-box" id="xrayStageInspector">Select any pipeline stage above to inspect exact inputs, mathematical formula, intermediates, rounding rule, and outputs.</div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>Calculation Dependency Graph (Parameters &rarr; Valuation)</h3></div>
+          <div class="chart-wrap"><svg id="xrayDepSvg" class="chart" style="height:260px" viewBox="0 0 640 260"></svg></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Interactive Cash-Flow Period Inspector</h3><span class="subtitle">Click any period row for exact DCF &amp; PV math</span></div>
+          <div class="tbl-wrap" style="max-height:215px;">
+            <table>
+              <thead><tr><th>#</th><th>Pay Date</th><th>Days</th><th>DCF</th><th>Total CF</th><th>t (Yrs)</th><th>DF(t)</th><th>PV / 100</th></tr></thead>
+              <tbody id="xrayPeriodsBody"></tbody>
+            </table>
+          </div>
+          <div class="explain-box" id="xrayPeriodDetail">Click a cash-flow row above to inspect its period formula breakdown.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. QUANT RED-TEAM — ADVERSARIAL TESTING LAB -->
+    <section class="workspace" id="ws-redteam">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Quant Red-Team — Adversarial Testing &amp; Seeded Attack Lab</h2>
+          <div class="row" style="margin:0;">
+            <select id="rtCategory">
+              <option value="ALL">All Categories + Seeded</option>
+              <option value="DATE_ATTACKS">A. Date Attacks</option>
+              <option value="NUMERICAL_ATTACKS">B. Numerical Attacks</option>
+              <option value="INSTRUMENT_ATTACKS">C. Instrument Attacks</option>
+              <option value="PERFORMANCE_ATTACKS">D. Performance Attacks</option>
+            </select>
+            <span class="subtitle">Seed:</span><input id="rtSeed" type="number" value="42" style="width:65px" />
+            <span class="subtitle">Gen Cases:</span><input id="rtCount" type="number" min="0" max="25" value="6" style="width:55px" />
+            <button class="btn primary" onclick="runRedTeamLab()">Execute Red-Team Attack Suite</button>
+            <button class="btn" onclick="exportRedTeamCsv()">Export CSV Report</button>
+          </div>
+        </div>
+        <div class="kpis kpis-5" id="rtKpis"></div>
+        <div id="rtCategoryDist" class="row" style="margin-bottom:10px;"></div>
+        <div class="tbl-wrap" style="max-height:380px;">
+          <table>
+            <thead><tr><th>Attack ID</th><th>Category</th><th>Scenario</th><th>Expected Outcome</th><th>Actual Engine Response</th><th>ms</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="rtBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. ENGINE RACE ARENA — DECIMAL VS INT64 -->
+    <section class="workspace" id="ws-race">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Engine Race Arena — Decimal(prec=28) Reference vs Int64 Fixed-Point Batch</h2>
+          <div class="row" style="margin:0;">
+            <select id="raceN">
+              <option value="1000">1,000 bonds</option>
+              <option value="10000" selected>10,000 bonds</option>
+              <option value="50000">50,000 bonds</option>
+              <option value="100000">100,000 bonds</option>
+            </select>
+            <select id="raceWorkload">
+              <option value="standard">Standard Fixed Portfolio</option>
+              <option value="mixed">Mixed Coupons &amp; Zeros</option>
+              <option value="complex">Complex Amortising &amp; Step-Up</option>
+              <option value="concurrent">Concurrent Multi-Thread</option>
+            </select>
+            <span class="subtitle">Repeats:</span><input id="raceRepeats" type="number" min="1" max="8" value="2" style="width:55px" />
+            <button class="btn primary" onclick="startEngineRace()">Start Live Engine Race</button>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="raceProg"></div></div>
+        <div class="subtitle" id="raceStatusText">Ready. Both engines process identical TermSheets &amp; yields.</div>
+      </div>
+
+      <div class="race-split" style="margin-bottom:14px;">
+        <div class="card">
+          <div class="hdr"><h3>Decimal(prec=28) Reference Engine</h3><span class="tag demo">Exact Arithmetic</span></div>
+          <div class="kpis" style="grid-template-columns:repeat(2,1fr);" id="raceDecKpis"></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Int64 Fixed-Point Vectorized Engine</h3><span class="tag pass" id="raceSpeedupBadge">Speedup: -</span></div>
+          <div class="kpis" style="grid-template-columns:repeat(2,1fr);" id="raceIntKpis"></div>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>Throughput &amp; Latency Comparison</h3></div>
+          <div class="chart-wrap"><svg id="raceChart" class="chart" viewBox="0 0 540 220"></svg></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Numerical Parity Heatmap (&le; 1e-6 Tolerance)</h3><span class="tag pass" id="raceParityBadge">-</span></div>
+          <div id="raceParitySummary" class="subtitle"></div>
+          <div id="raceHeatmap" class="heat-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. REVERSE PRICING SOLVER -->
+    <section class="workspace" id="ws-reverse">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Reverse Pricing Solver — Numerical Root-Finding &amp; Convergence Explorer</h2>
+          <span class="subtitle">Uses Term Sheet currently loaded in Workspace 1</span>
+        </div>
+        <div class="row">
+          <div>
+            <div class="subtitle">Solver Mode</div>
+            <select id="revMode" onchange="updateReversePlaceholder()">
+              <option value="price_to_ytm">Target Clean Price &rarr; YTM</option>
+              <option value="yield_to_price">Target YTM &rarr; Clean &amp; Dirty Price</option>
+              <option value="price_to_coupon">Target Clean Price &rarr; Required Coupon Rate</option>
+              <option value="price_to_spread">Target Clean Price &rarr; Required Z-Spread</option>
+              <option value="accrued_to_settlement">Target Accrued &rarr; Settlement Date</option>
+            </select>
+          </div>
+          <div>
+            <div class="subtitle">Root-Finding Method</div>
+            <select id="revMethod">
+              <option value="brent" selected>Brent's Method (Robust)</option>
+              <option value="newton">Newton-Raphson (Analytic dP/dy)</option>
+              <option value="bisection">Bisection (Guaranteed Bracket)</option>
+            </select>
+          </div>
+          <div>
+            <div class="subtitle">Target Value</div>
+            <input id="revTarget" value="100.20" style="width:110px" />
+          </div>
+          <div>
+            <div class="subtitle">Aux YTM (for Coupon mode)</div>
+            <input id="revAux" value="0.0715" style="width:95px" />
+          </div>
+          <div>
+            <div class="subtitle">Initial Guess</div>
+            <input id="revGuess" value="0.075" style="width:85px" />
+          </div>
+          <div>
+            <div class="subtitle">Tolerance</div>
+            <input id="revTol" value="1E-8" style="width:80px" />
+          </div>
+          <button class="btn primary" style="align-self:flex-end" onclick="runReverseSolver()">Solve &amp; Trace</button>
+        </div>
+      </div>
+
+      <div class="kpis kpis-5" id="revKpis"></div>
+
+      <div class="grid-eq">
+        <div class="card">
+          <div class="hdr"><h3>Solver Convergence Curve (log10 |f(x)| vs Iteration)</h3></div>
+          <div class="chart-wrap"><svg id="revChart" class="chart" viewBox="0 0 540 230"></svg></div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Iteration Convergence Trace</h3></div>
+          <div class="tbl-wrap" style="max-height:245px;">
+            <table>
+              <thead><tr><th>Iter</th><th>Iterate x</th><th>Residual f(x)</th><th>|Error|</th></tr></thead>
+              <tbody id="revTraceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. VALUATION TIME MACHINE -->
+    <section class="workspace" id="ws-timemachine">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Valuation Time Machine — Historical Snapshots, Comparison &amp; Replay</h2>
+          <div class="row" style="margin:0;">
+            <button class="btn" onclick="loadTimeMachine()">Refresh Timeline</button>
+            <select id="tmSnapA"></select>
+            <span class="subtitle">vs</span>
+            <select id="tmSnapB"></select>
+            <button class="btn primary" onclick="compareTimeMachine()">Compare Diff</button>
+            <button class="btn" onclick="exportTimeMachineReport()">Export Diff Report</button>
+          </div>
+        </div>
+        <div class="grid-eq">
+          <div class="card">
+            <div class="hdr"><h3>Historical Clean Price Trajectory</h3></div>
+            <div class="chart-wrap"><svg id="tmChart" class="chart" viewBox="0 0 540 210"></svg></div>
+          </div>
+          <div class="card">
+            <div class="hdr"><h3>Snapshot Comparison &amp; Replay Inspector</h3></div>
+            <div id="tmDiffBox" class="explain-box" style="margin-top:0; min-height:200px;">Select two snapshots and click Compare Diff, or click Replay on any historical record below.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr"><h3>Recorded Valuation Snapshots (SHA-256 Input &amp; Output Hashes)</h3></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Snapshot ID</th><th>Timestamp (UTC)</th><th>Instrument</th><th>Settle</th><th>Curve / Engine</th><th>Clean Px</th><th>YTM %</th><th>Input Hash</th><th>Output Hash</th><th>Replay</th></tr></thead>
+            <tbody id="tmBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hdr">
+          <h3>Price Movement Attribution Engine (Sequential Factor Waterfall)</h3>
+          <div class="row" style="margin:0;">
+            <span class="subtitle">t0 Settle:</span><input id="attrT0" value="2025-01-13" style="width:95px" />
+            <span class="subtitle">t0 YTM:</span><input id="attrY0" value="0.0732" style="width:70px" />
+            <span class="subtitle">t1 Settle:</span><input id="attrT1" value="2025-02-11" style="width:95px" />
+            <span class="subtitle">t1 YTM:</span><input id="attrY1" value="0.0715" style="width:70px" />
+            <span class="subtitle">Rate Shift (bps):</span><input id="attrRate" value="-12" style="width:55px" />
+            <span class="subtitle">Roll (bps):</span><input id="attrRoll" value="-2" style="width:50px" />
+            <button class="btn primary" onclick="runAttribution()">Run Attribution</button>
+          </div>
+        </div>
+        <div id="attrBanner" class="banner ok" style="display:none;"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Factor</th><th>Dirty Impact</th><th>Clean Impact</th><th>Explanation</th></tr></thead>
+            <tbody id="attrBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. BOND DIGITAL TWIN -->
+    <section class="workspace" id="ws-digitaltwin">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Bond Digital Twin &mdash; Full Lifecycle &amp; Timeline Re-Valuation</h2>
+          <div class="row" style="margin:0;">
+            <span class="subtitle">Timeline Date:</span><input id="dtDate" type="date" value="2025-02-11" />
+            <span class="subtitle">Assumed YTM:</span><input id="dtYtm" value="0.0715" style="width:75px" />
+            <span class="subtitle">Spread Shock (bps):</span><input id="dtShock" type="number" value="0" style="width:65px" />
+            <button class="btn primary" onclick="loadDigitalTwin()">Re-Evaluate Lifecycle</button>
+          </div>
+        </div>
+        <div id="dtDisclaimer" class="banner warn" style="display:none;"></div>
+        <div class="kpis kpis-6" id="dtKpis"></div>
+        <div class="subtitle" style="margin-bottom:4px;">Lifecycle Timeline Progress (Click any milestone chip below to travel along issuance &rarr; maturity):</div>
+        <div class="progress-track"><div class="progress-fill" id="dtProg"></div></div>
+        <div id="dtMilestones" class="row" style="margin-top:8px; max-height:110px; overflow-y:auto;"></div>
+      </div>
+      <div class="card">
+        <div class="hdr"><h3>Remaining Contractual Cash Flows vs. Hypothetical Scenario PVs</h3></div>
+        <div class="tbl-wrap" style="max-height:290px;">
+          <table>
+            <thead><tr><th>Period</th><th>Payment Date</th><th>Contractual Coupon</th><th>Contractual Principal</th><th>Total Contractual CF</th><th>Hypothetical Scenario PV/100</th></tr></thead>
+            <tbody id="dtFlowsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. CONVENTION IMPACT ANALYZER -->
+    <section class="workspace" id="ws-conventions">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Convention Impact Analyzer (Market Yield Held Fixed)</h2>
+          <div class="row" style="margin:0;">
+            <span class="subtitle">Fixed YTM:</span><input id="convYtm" value="0.0715" style="width:80px" />
+            <button class="btn primary" onclick="runConventionAnalyzer()">Analyze Convention Matrix &amp; Waterfall</button>
+          </div>
+        </div>
+        <div id="convNote" class="banner"></div>
+        <div class="tbl-wrap" style="margin-bottom:14px;">
+          <table>
+            <thead><tr><th>Configuration</th><th>Day Count</th><th>Freq</th><th>Calendar</th><th>Accrual</th><th>Ex-Cpn</th><th>Clean Px</th><th>Dirty Px</th><th>Accrued</th><th>Clean &Delta;</th><th>Dirty &Delta;</th><th>Accrued &Delta;</th><th>Date &Delta;s</th></tr></thead>
+            <tbody id="convBody"></tbody>
+          </table>
+        </div>
+        <div class="hdr"><h3>Sequential Convention Impact Waterfall</h3></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Progressive Convention Step</th><th>Clean Price</th><th>Incremental &Delta;</th><th>Cumulative &Delta;</th></tr></thead>
+            <tbody id="convWaterfallBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. QUANT AUTOPSY -->
+    <section class="workspace" id="ws-autopsy">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Quant Autopsy &mdash; Automated Calculation Failure &amp; Invariant Diagnostics</h2>
+          <div class="row" style="margin:0;">
+            <select id="autopsyTrigSel">
+              <option value="invalid_maturity">Trigger: Invalid Maturity Date</option>
+              <option value="incomplete_amort">Trigger: Incomplete Amortization</option>
+              <option value="negative_face">Trigger: Negative Face Value</option>
+            </select>
+            <button class="btn" onclick="triggerAutopsyCase()">Capture Diagnostic Case</button>
+            <button class="btn primary" onclick="loadAutopsy()">Refresh Failures</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="margin-bottom:12px;">
+          <table>
+            <thead><tr><th>Failure ID</th><th>Time</th><th>Instrument</th><th>Stage</th><th>Category</th><th>Message</th><th>Actions</th></tr></thead>
+            <tbody id="autopsyBody"></tbody>
+          </table>
+        </div>
+        <div id="autopsyDetail" class="explain-box">Select a captured failure row and click Inspect, Replay (unmodified), or Compare Engines.</div>
+      </div>
+    </section>
+
+    <!-- 13. NUMERICAL DRIFT OBSERVATORY -->
+    <section class="workspace" id="ws-drift">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Numerical Drift Observatory &mdash; Reference vs Fixed-Point &amp; Rounding Drift</h2>
+          <div class="row" style="margin:0;">
+            <span class="subtitle">Tolerance:</span><input id="driftTol" value="1E-6" style="width:75px" />
+            <button class="btn primary" onclick="runDriftObservatory()">Run Parity &amp; Drift Scan</button>
+          </div>
+        </div>
+        <div class="kpis kpis-5" id="driftKpis"></div>
+        <div class="banner ok" id="driftNote" style="margin-bottom:12px;"></div>
+        <div class="grid-eq">
+          <div class="card">
+            <div class="hdr"><h3>Category &times; Error-Band Heatmap</h3></div>
+            <div class="tbl-wrap"><table><thead><tr><th>Instrument Category</th><th>&lt;1e-8</th><th>1e-8..1e-7</th><th>1e-7..1e-6</th><th>&ge;1e-6</th></tr></thead><tbody id="driftHeatBody"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="hdr"><h3>Per-Instrument Precision &amp; Rounding Spread</h3></div>
+            <div class="tbl-wrap"><table><thead><tr><th>Instrument</th><th>Category</th><th>Abs Err</th><th>Rel Err</th><th>FIMMDA vs ICMA &Delta;</th><th>Band</th><th>OK</th></tr></thead><tbody id="driftCompBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. MARKET REGIME INTELLIGENCE -->
+    <section class="workspace" id="ws-regimes">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Market Regime Intelligence (Configurable Macro Stress Models)</h2>
+          <button class="btn primary" onclick="runMarketRegime()">Simulate Regime Impact</button>
+        </div>
+        <div class="row">
+          <div><div class="subtitle">Macro Regime</div><select id="regSel" onchange="syncRegimePreset()"></select></div>
+          <div><div class="subtitle">Rate Shock (bps)</div><input id="regRate" type="number" style="width:80px" /></div>
+          <div><div class="subtitle">Credit Spread (bps)</div><input id="regSpread" type="number" style="width:80px" /></div>
+          <div><div class="subtitle">Liquidity Factor</div><input id="regLiq" type="number" step="0.05" style="width:75px" /></div>
+          <div><div class="subtitle">Demand Stress</div><input id="regStress" type="number" step="0.05" style="width:75px" /></div>
+        </div>
+        <div id="regDisclaimer" class="banner warn" style="margin-top:10px; display:none;"></div>
+        <div class="kpis kpis-5" id="regKpis" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 18. SMART BOND COMPARISON -->
+    <section class="workspace" id="ws-compare">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Smart Bond Comparison &amp; Configurable Multi-Factor Ranking</h2>
+          <div class="row" style="margin:0;">
+            <span class="subtitle">Stress (bps):</span><input id="cmpStress" value="100" style="width:60px" />
+            <span class="subtitle">Wt Yield:</span><input id="cmpWy" value="0.35" style="width:55px" />
+            <span class="subtitle">Wt ShortDur:</span><input id="cmpWd" value="0.20" style="width:55px" />
+            <span class="subtitle">Wt Conv:</span><input id="cmpWc" value="0.20" style="width:55px" />
+            <button class="btn primary" onclick="runBondComparison()">Compare Presets</button>
+          </div>
+        </div>
+        <div id="cmpNote" class="banner"></div>
+        <div class="grid-eq">
+          <div class="card">
+            <div class="hdr"><h3>Risk-Return Scatterplot (Mod Duration vs YTM %)</h3></div>
+            <div class="chart-wrap"><svg id="cmpScatterChart" class="chart" viewBox="0 0 540 220"></svg></div>
+          </div>
+          <div class="card">
+            <div class="hdr"><h3>Multi-Instrument Comparison Matrix</h3></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Rank</th><th>Bond</th><th>YTM %</th><th>Clean Px</th><th>Mod Dur</th><th>Convexity</th><th>Z-Spread</th><th>100bp PnL</th><th>Score</th></tr></thead>
+                <tbody id="cmpBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19. SMART TRADE TICKET -->
+    <section class="workspace" id="ws-tradeticket">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Smart Trade Ticket &mdash; Atomic Idempotent Pre-Trade OMS (Simulated Only)</h2>
+          <button class="btn" onclick="newTicketIdempotencyKey()">New Idempotency Key</button>
+        </div>
+        <div class="row">
+          <div><div class="subtitle">Side</div><select id="ttSide"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+          <div><div class="subtitle">Quantity (Cr)</div><input id="ttQty" value="50" style="width:75px" /></div>
+          <div><div class="subtitle">Limit Price</div><input id="ttLimit" value="100.18" style="width:85px" /></div>
+          <div><div class="subtitle">Target YTM</div><input id="ttYtm" value="0.0715" style="width:75px" /></div>
+          <div><div class="subtitle">Max DV01 (L)</div><input id="ttMaxDv01" value="25.0" style="width:75px" /></div>
+          <div><div class="subtitle">Max Exp (Cr)</div><input id="ttMaxExp" value="500.0" style="width:75px" /></div>
+          <div><div class="subtitle">Idempotency Key</div><input id="ttKey" style="width:155px" /></div>
+          <button class="btn primary" style="align-self:flex-end" onclick="submitTradeTicket()">Submit Simulated Order</button>
+        </div>
+        <div id="ttDecisionBanner" class="banner" style="margin-top:10px; display:none;"></div>
+        <div class="tbl-wrap" style="margin-top:10px;">
+          <table>
+            <thead><tr><th>Order ID</th><th>Key</th><th>Side</th><th>Instrument</th><th>Qty (Cr)</th><th>Limit / Fair</th><th>DV01 (L)</th><th>Status</th><th>Duplicate?</th><th>Details</th></tr></thead>
+            <tbody id="ttOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22. QUANT API PLAYGROUND -->
+    <section class="workspace" id="ws-playground">
+      <div class="grid-2">
+        <div class="card">
+          <div class="hdr"><h2>Quant API Playground (Live Endpoints)</h2></div>
+          <div class="subtitle">Select Endpoint Workflow:</div>
+          <select id="pgEndpoint" style="width:100%; margin:6px 0;" onchange="loadPlaygroundSample()">
+            <option value="POST /api/price">POST /api/price (Full Valuation + Risk)</option>
+            <option value="POST /api/xray">POST /api/xray (9-Stage Explainability)</option>
+            <option value="POST /api/conventions/analyze">POST /api/conventions/analyze</option>
+            <option value="POST /api/reverse-solve">POST /api/reverse-solve</option>
+            <option value="GET /api/drift/run">GET /api/drift/run</option>
+            <option value="POST /api/validation/run">POST /api/validation/run</option>
+          </select>
+          <textarea id="pgBody" style="height:260px;" spellcheck="false"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn primary" onclick="executePlayground()">Send Live Request</button>
+            <button class="btn" onclick="copyPlaygroundCurl()">Copy cURL</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hdr"><h3>Response Inspector</h3><span class="pill" id="pgMeta">Ready</span></div>
+          <div class="terminal-log" id="pgResponse" style="max-height:390px;">Click Send Live Request to invoke the live FastAPI backend.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 23. ENGINEERING OBSERVATORY (DEDICATED) -->
+    <section class="workspace" id="ws-observatory">
+      <div class="card">
+        <div class="hdr"><h2>Engineering Observatory &mdash; Process &amp; Runtime Telemetry</h2><button class="btn" onclick="refreshObservatory()">Refresh</button></div>
+        <div class="kpis kpis-6" id="obsDedicatedKpis"></div>
+        <div class="terminal-log" id="obsEnvBox" style="max-height:240px;">Loading runtime telemetry...</div>
+      </div>
+    </section>
+
+    <!-- 25. INSTITUTIONAL REPORTS -->
+    <section class="workspace" id="ws-reports">
+      <div class="card">
+        <div class="hdr"><h2>Institutional Reports Center (CSV &amp; Pure-Python PDF 1.4)</h2></div>
+        <div class="grid-3">
+          <div class="card"><div class="hdr"><h3>Bond Valuation &amp; Cash-Flow Report</h3></div><div class="row"><button class="btn primary" onclick="exportReport('valuation','pdf')">Export PDF</button><button class="btn" onclick="exportReport('valuation','csv')">Export CSV</button></div></div>
+          <div class="card"><div class="hdr"><h3>Scenario &amp; Stress Report</h3></div><div class="row"><button class="btn primary" onclick="exportReport('scenario','pdf')">Export PDF</button><button class="btn" onclick="exportReport('scenario','csv')">Export CSV</button></div></div>
+          <div class="card"><div class="hdr"><h3>Portfolio Risk Report</h3></div><div class="row"><button class="btn primary" onclick="exportReport('portfolio','pdf')">Export PDF</button><button class="btn" onclick="exportReport('portfolio','csv')">Export CSV</button></div></div>
+          <div class="card"><div class="hdr"><h3>Benchmark Lab Report</h3></div><div class="row"><button class="btn primary" onclick="exportReport('benchmark','pdf')">Export PDF</button><button class="btn" onclick="exportReport('benchmark','csv')">Export CSV</button></div></div>
+          <div class="card"><div class="hdr"><h3>Numerical Validation Report</h3></div><div class="row"><button class="btn primary" onclick="exportReport('validation','pdf')">Export PDF</button><button class="btn" onclick="exportReport('validation','csv')">Export CSV</button></div></div>
+          <div class="card"><div class="hdr"><h3>Quant Red-Team Report</h3></div><div class="row"><button class="btn primary" onclick="exportRedTeamCsv()">Export CSV</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24. QUANT CHALLENGE ARENA -->
+    <section class="workspace" id="ws-challenges">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="hdr">
+          <h2>Quant Challenge Arena &mdash; 6 Reproducible Reviewer Verification Challenges</h2>
+          <div class="row" style="margin:0;">
+            <button class="btn primary" onclick="runAllChallenges()">Run All 6 Challenges</button>
+            <button class="btn" onclick="exportChallengeReport()">Export Challenge Report</button>
+          </div>
+        </div>
+        <div class="challenge-grid" id="challengeCards"></div>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <!-- UNIVERSAL COMMAND PALETTE (CTRL+K) -->
+  <div id="cmdModal" class="modal-backdrop" onclick="if(event.target===this) closeCommandPalette()">
+    <div class="cmd-box">
+      <input id="cmdSearch" class="cmd-input" placeholder="Type workspace name, command, or instrument ID..." oninput="filterCommands(this.value)" />
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN CHART EXPLORATION MODAL -->
+  <div id="chartModal" class="modal-backdrop" onclick="if(event.target===this) closeChartModal()">
+    <div class="chart-fs-box">
+      <div class="hdr">
+        <h2 id="chartModalTitle">Chart Explorer</h2>
+        <button class="btn" onclick="closeChartModal()">Close (Esc)</button>
+      </div>
+      <div id="chartModalBody"></div>
+    </div>
+  </div>
+
+  <!-- EXPANDABLE BOND X-RAY SIDE DRAWER -->
+  <div id="xrayBackdrop" class="xray-backdrop" onclick="closeXRayDrawer()"></div>
+  <aside id="xrayDrawer" class="xray-drawer" aria-hidden="true">
+    <div class="xray-drawer-hdr">
+      <div>
+        <div style="font-weight:700; font-size:14px; color:var(--cyan);">BOND X-RAY — Calculation Explainability</div>
+        <div class="subtitle" id="xrayDrawerSub">9-stage audit trace from Decimal(prec=28) engine</div>
+      </div>
+      <div class="row" style="margin:0;">
+        <button class="btn teal" onclick="closeXRayDrawer(); switchWorkspace('xray');">Open Full X-Ray Explorer</button>
+        <button class="btn" onclick="closeXRayDrawer()">Close</button>
+      </div>
+    </div>
+    <div class="xray-drawer-body" id="xrayDrawerBody"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "reference_date": "2025-02-11",
+  "day_count": "ACT/365F",
+  "interpolation": "log_linear_df",
+  "instruments": [
+    {"tenor_years": "0.25", "rate": "0.0642", "instrument_type": "deposit"},
+    {"tenor_years": "0.5", "rate": "0.0655", "instrument_type": "deposit"},
+    {"tenor_years": "1", "rate": "0.0665", "instrument_type": "par_bond", "frequency": 2},
+    {"tenor_years": "2", "rate": "0.0672", "instrument_type": "par_bond", "frequency": 2},
+    {"tenor_years": "3", "rate": "0.0680", "instrument_type": "par_bond", "frequency": 2},
+    {"tenor_years": "5", "rate": "0.0695", "instrument_type": "par_bond", "frequency": 2},
+    {"tenor_years": "7", "rate": "0.0706", "instrument_type": "par_bond", "frequency": 2},
+    {"tenor_years": "10", "rate": "0.0715", "instrument_type": "par_bond", "frequency": 2},
+    {"tenor_years": "15", "rate": "0.0724", "instrument_type": "par_bond", "frequency": 2},
+    {"tenor_years": "30", "rate": "0.0732", "instrument_type": "par_bond", "frequency": 2}
+  ]
+}

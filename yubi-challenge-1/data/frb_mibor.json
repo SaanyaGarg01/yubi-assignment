@@ -1,0 +1,35 @@
+{
+  "instrument_id": "IN002024FRB01",
+  "issuer_type": "sovereign",
+  "currency": "INR",
+  "face_value": "1000.00",
+  "issue_date": "2024-07-15",
+  "maturity_date": "2028-07-15",
+  "settlement": {
+    "trade_date": "2025-02-10",
+    "settlement_days": 1
+  },
+  "coupon": {
+    "type": "floating",
+    "rate": "0",
+    "frequency": "semi_annual",
+    "day_count": "ACT/365F",
+    "floating": {
+      "index_name": "IN_TBILL_182D",
+      "spread_bps": "95",
+      "floor_rate": "0.0650",
+      "cap_rate": "0.0950",
+      "fixing_lag_days": 2,
+      "current_fixing": "0.0655"
+    }
+  },
+  "schedule_conventions": {
+    "calendar": "IN_MUMBAI",
+    "business_day_convention": "modified_following",
+    "accrual_convention": "adjusted"
+  },
+  "pricing_conventions": {
+    "yield_compounding": "periodic",
+    "rounding_profile": "INDIA_FIMMDA"
+  }
+}
