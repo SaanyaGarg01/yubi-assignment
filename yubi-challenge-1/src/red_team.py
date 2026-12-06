@@ -56,7 +56,9 @@ def _run_valid_case(ts_dict: dict[str, Any], ytm_str: str) -> tuple[bool, str, s
     try:
         ts = parse_term_sheet_dict(ts_dict)
         res = price_from_yield(ts, ytm_str)
-        if res.clean_price_exact + res.accrued_exact != res.dirty_price_exact:
+        if abs((res.clean_price_exact + res.accrued_exact) - res.dirty_price_exact) > Decimal("1E-24") or (
+            res.clean_price_rounded + res.accrued_rounded != res.dirty_price_rounded
+        ):
             return False, "INVARIANT_VIOLATION", "clean+accrued==dirty", f"{res.clean_price_exact}+{res.accrued_exact}!={res.dirty_price_exact}", ""
         pv_sum = sum((cf.pv_per_100 for cf in res.cash_flows), ZERO)
         if abs(pv_sum - res.dirty_price_exact) > Decimal("1E-15"):

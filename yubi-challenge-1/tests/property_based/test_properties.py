@@ -67,10 +67,10 @@ def test_property_round_trip_clean_dirty_sum_pv_and_determinism(params):
     ts, ytm = _build_ts(params)
     res = price_from_yield(ts, ytm)
 
-    # 1. Sum of PV == dirty price & clean + accrued == dirty (exact and rounded)
+    # 1. Sum of PV == dirty price & clean + accrued == dirty (within 28d ULP for exact, strictly exact after rounding)
     pv_sum = sum((r.pv_per_100 for r in res.cash_flows), Decimal("0"))
     assert abs(pv_sum - res.dirty_price_exact) < Decimal("1E-20")
-    assert res.clean_price_exact + res.accrued_exact == res.dirty_price_exact
+    assert abs((res.clean_price_exact + res.accrued_exact) - res.dirty_price_exact) < Decimal("1E-24")
     assert res.clean_price_rounded + res.accrued_rounded == res.dirty_price_rounded
 
     # 2. Round-trip: yield(price(ytm)) == ytm

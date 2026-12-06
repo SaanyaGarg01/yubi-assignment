@@ -6,6 +6,14 @@ An institutional-grade, India-first and globally generalisable fixed-income quan
 
 ---
 
+## Architectural Execution Flow
+
+1. **Term-Sheet DSL (`src/schema.py`)** validates declarative JSON/YAML contracts (rejecting `float` money via `src/rounding.py`).
+2. **Calendar & Schedule Core (`calendars.py`, `daycount.py`, `schedule.py`)** generates adjusted dates, ICMA Rule 251 / ISDA year fractions, and ex-coupon flags.
+3. **Dual Pricing Core**: `Decimal(prec=28)` reference engine (`pricing.py`) guarantees deterministic bit-identical outputs; `Int64` (`10^8` scale) NumPy batch engine (`batch.py`) executes vectorised pricing & YTM solving (`>7M–73M bonds/min`).
+4. **Analytics & Services**: `curve.py`, `risk.py`, `demand.py`, `portfolio.py`, `conventions.py`, `xray.py`, `digital_twin.py`, `attribution.py`, `regimes.py`, `comparison.py`, `trade_ticket.py`, `autopsy.py`, `red_team.py`, `drift_observatory.py`, `reverse_solver.py`, `time_machine.py`, `challenges.py`.
+5. **FastAPI + 25-Workspace Terminal (`api.py`, `src/static/`)**: Non-blocking workers, real telemetry (`observatory.py`), CSV/PDF 1.4 reports (`reporting.py`), and `Ctrl+K` Command Palette.
+
 ## One-Command Run
 
 ```bash
