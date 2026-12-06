@@ -2,65 +2,85 @@
 
 **Yubi Engineering Campus Challenge — Problem 1: High-Precision Bond Pricing Engine**
 
-An institutional-grade, India-first and globally generalisable fixed-income quantitative workbench built on a deterministic `Decimal(prec=28)` reference engine paired with an `int64` fixed-point NumPy vectorised batch core (>10M–90M bonds/min).
+A deterministic `Decimal(prec=28)` fixed-income pricing, curve, risk, and demand-elasticity engine paired with an `int64` NumPy vectorised batch core (`>7M–73M bonds/min`). Every bond type (`fixed`, `floating`, `zero`, `tbill`, `step_up`, `step_down`, `perpetual`, `callable`/`putable`, `amortising`) is driven dynamically by a declarative JSON/YAML Term-Sheet DSL with strict boundary rounding reconciliation (`clean + accrued == dirty`).
+
+Optional Live Web Demo: https://yubi-challenge-1-two.vercel.app *(optional showcase; all grading runs locally offline via Docker / CLI / pytest)*
+
+---
+
+## One-Command Execution (`< 3 min`)
+
+```bash
+# Build pinned Docker image and execute full CLI + 100k-bond benchmark pipeline end-to-end
+make run
+```
+
+Local execution without Docker:
+
+```bash
+python -m pip install -r requirements.txt
+make run-local   # runs `python src/cli.py demo` + `python benchmarks/benchmark_pricing.py`
+```
+
+---
+
+## Expected Sample Output (`make run` / `python src/cli.py demo`)
+
+```text
+Sum of Cash-Flow PVs (Dirty Exact)  : 103.7179126129
+Accrued Interest (Exact)            : 3.5301666667
+Clean Price (Exact)                 : 100.1877459462
+Reported (Clean / Accrued / Dirty)  : 100.1877 / 3.5302 / 103.7179
+NCD Clean/Dirty: 100.0365 / 100.6468 | ModDur: 2.5474 | Z-Spread: 140.00 bps | Sum(KRD): 2.7608
+Total Book Demand: Rs 950 Cr | Oversubscription: 1.90x | Logistic Fit R^2: 0.998632 | Clearing Coupon @ Px=100.0: 7.9802%
+Priced 100,000 bonds in 0.0732s (81,938,445 bonds/min) | Solved 100,000 YTMs in 0.7989s (7,510,253 bonds/min)
+```
+
+---
+
+## Tests, Benchmarks & Web Terminal
+
+```bash
+# Full automated test suite (205 tests: unit, edge-case, property-based, QuantLib diff, determinism)
+make test
+# or: python -m pytest
+
+# Standalone latency & 100k-bond throughput benchmark
+make bench
+# or: python benchmarks/benchmark_pricing.py
+
+# Optional 25-workspace interactive institutional web terminal
+make ui
+# Open http://127.0.0.1:8000
+```
+
+---
+
+## Repository Layout
+
+```text
+.
+├── README.md                  # Execution guide, architecture flow, sample output
+├── SUBMISSION.md              # Engineering write-up (<= 800 words)
+├── Dockerfile                 # Pinned python:3.12.7-slim-bookworm container
+├── Makefile                   # One-command run, test, bench, and UI targets
+├── pyproject.toml             # Project config, pytest root, Vercel entrypoint
+├── requirements.txt           # Strictly pinned runtime dependencies (==)
+├── requirements-dev.txt       # Strictly pinned test/differential dependencies (==)
+├── src/                       # Modular pricing core, analytics, CLI, FastAPI & 25-workspace UI
+├── tests/                     # Unit, edge-case, Hypothesis, QuantLib differential & determinism tests
+├── data/                      # Sample term sheets, curve snapshots, and EBP order book
+├── datasets/                  # Sample evaluation portfolio CSV
+├── reports/                   # Architecture & invariant reference notes
+└── benchmarks/                # Reproducible p50/p95/p99 & 100k-bond batch benchmarks
+```
 
 ---
 
 ## Architectural Execution Flow
 
-1. **Term-Sheet DSL (`src/schema.py`)** validates declarative JSON/YAML contracts (rejecting `float` money via `src/rounding.py`).
-2. **Calendar & Schedule Core (`calendars.py`, `daycount.py`, `schedule.py`)** generates adjusted dates, ICMA Rule 251 / ISDA year fractions, and ex-coupon flags.
-3. **Dual Pricing Core**: `Decimal(prec=28)` reference engine (`pricing.py`) guarantees deterministic bit-identical outputs; `Int64` (`10^8` scale) NumPy batch engine (`batch.py`) executes vectorised pricing & YTM solving (`>7M–73M bonds/min`).
-4. **Analytics & Services**: `curve.py`, `risk.py`, `demand.py`, `portfolio.py`, `conventions.py`, `xray.py`, `digital_twin.py`, `attribution.py`, `regimes.py`, `comparison.py`, `trade_ticket.py`, `autopsy.py`, `red_team.py`, `drift_observatory.py`, `reverse_solver.py`, `time_machine.py`, `challenges.py`.
-5. **FastAPI + 25-Workspace Terminal (`api.py`, `src/static/`)**: Non-blocking workers, real telemetry (`observatory.py`), CSV/PDF 1.4 reports (`reporting.py`), and `Ctrl+K` Command Palette.
-
-## One-Command Run
-
-```bash
-# Full CLI showcase + 100k-bond latency/throughput benchmark
-make run
-
-# Or directly via Python
-python src/cli.py demo
-python benchmarks/benchmark_pricing.py
-
-# Launch the 25-Workspace Institutional Web Terminal
-PYTHONPATH=src python -m uvicorn api:app --host 127.0.0.1 --port 8000
-# Open http://127.0.0.1:8000
-```
-
-Via Docker (pinned `python:3.12.7-slim-bookworm`):
-
-```bash
-make docker-run
-```
-
-Run the full test suite (unit, edge-case, Hypothesis property-based, QuantLib differential, determinism):
-
-```bash
-python -m pytest
-```
-
----
-
-## 25 Institutional Terminal Workspaces (Collapsible 3-Group Sidebar + `Ctrl+K` Command Palette)
-
-**Core Workspaces (1–7)**:
-1. **Quant Command Center** (default landing dashboard with live telemetry, pricing activity, category distribution & recent events)
-2. **Bond Pricing Engine** (DSL, clean/dirty/accrued, YTM/YTC/YTW, duration/convexity/DV01, Z/G/I-spreads, OAS, X-Ray KPI buttons)
-3. **Yield Curve Laboratory**, **Cash Flow & Audit**, **Risk & Scenario Analysis**, **Demand & Elasticity Engine**, **Portfolio Analytics**
-
-**Advanced Intelligence (8–19)**:
-- **Bond X-Ray** (`xray.py`), **Bond Digital Twin** (`digital_twin.py`), **Convention Impact Analyzer** (`conventions.py`), **Quant Autopsy** (`autopsy.py`), **Quant Red-Team** (`red_team.py`), **Numerical Drift Observatory** (`drift_observatory.py`), **Engine Race Arena** (`engine_race.py`), **Reverse Pricing Solver** (`reverse_solver.py`), **Valuation Time Machine & Price Movement Attribution** (`time_machine.py`, `attribution.py`), **Market Regime Intelligence** (`regimes.py`), **Smart Bond Comparison** (`comparison.py`), **Smart Trade Ticket** (`trade_ticket.py`, atomic idempotent simulated OMS).
-
-**Engineering & Reviewer Tools (20–25)**:
-- **Performance Benchmark Lab**, **Numerical Validation Center**, **Quant API Playground**, **Engineering Observatory**, **Quant Challenge Arena** (6 reproducible challenges), **Institutional Reports** (CSV & pure-Python PDF 1.4).
-
----
-
-## Rounding Policy (`src/rounding.py`)
-
-- **No floating-point money**: `to_decimal` rejects Python `float`; JSON/YAML loaders parse literals directly to `Decimal`.
-- **Working arithmetic**: `Decimal(prec=28)` with zero intermediate truncation inside cash-flow summations or root-finders.
-- **Boundary profiles**: `INDIA_FIMMDA` (`ROUND_HALF_UP`, 4 d.p. per 100 face, 2 d.p. cash), `ICMA_EUROBOND` (`ROUND_HALF_EVEN`), `US_TREASURY` (`6` d.p.), `EXACT`.
-- **Clean/Dirty reconciliation**: `clean_rounded = dirty_rounded - accrued_rounded` preserves `clean + accrued == dirty` identically after rounding.
+1. **Term-Sheet DSL (`src/schema.py`)** validates JSON/YAML contracts (no Python `float` money via `src/rounding.py`).
+2. **Schedule & Conventions (`calendars.py`, `daycount.py`, `schedule.py`)** apply holiday rolls, ICMA Rule 251 / ISDA fractions, and ex-coupon rules.
+3. **Dual Pricing Core:** `Decimal(prec=28)` reference engine (`pricing.py`) + `Int64` (`10^8` scale) NumPy vectorised batch engine (`batch.py`).
+4. **Analytics & Services:** `curve.py`, `risk.py`, `demand.py`, `portfolio.py`, `conventions.py`, `xray.py`, `digital_twin.py`, `attribution.py`, `regimes.py`, `comparison.py`, `trade_ticket.py`, `autopsy.py`, `red_team.py`, `drift_observatory.py`, `reverse_solver.py`, `time_machine.py`, `challenges.py`.
+5. **FastAPI + CLI (`api.py`, `cli.py`, `src/static/`)**: Offline CLI, REST orchestration, and 25-workspace web terminal.

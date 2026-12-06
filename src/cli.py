@@ -196,8 +196,8 @@ def demo() -> None:
     root = _SRC_DIR.parent
     data_dir = root / "data"
 
-    console.rule("[bold blue]1. 7.18% GS 2033 Sovereign Bond Valuation (--explain)[/bold blue]")
     gsec = load_term_sheet(data_dir / "gsec_2033.json")
+    console.rule(f"[bold blue]1. {gsec.instrument_id} Sovereign Bond Valuation (--explain)[/bold blue]")
     gsec_res = price_from_yield(gsec, "0.0715")
     console.print(format_explain_report(gsec_res))
 

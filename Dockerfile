@@ -15,7 +15,8 @@ COPY data/ ./data/
 COPY datasets/ ./datasets/
 COPY reports/ ./reports/
 COPY benchmarks/ ./benchmarks/
+COPY tests/ ./tests/
 
 EXPOSE 8000
 
-CMD ["python", "src/cli.py", "demo"]
+CMD ["sh", "-c", "python src/cli.py demo && python benchmarks/benchmark_pricing.py"]
