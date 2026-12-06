@@ -77,7 +77,57 @@ make ui
 
 ---
 
-## Architectural Execution Flow
+## Architectural Execution Flow & Diagrams
+
+### Layered System Architecture
+
+```mermaid
+flowchart TD
+    UI["25-Workspace Terminal UI (src/static/)"] --> API["FastAPI REST Layer (src/api.py)"]
+    CLI["Rich CLI & Demo Runner (src/cli.py)"] --> CORE
+    API --> SVC
+    API --> OBS
+    SVC --> CORE
+    OBS --> CORE
+
+    subgraph SVC["Analytics & Services (src/)"]
+        S1["curve.py | risk.py | demand.py | portfolio.py"]
+        S2["conventions.py | xray.py | digital_twin.py | attribution.py"]
+        S3["regimes.py | comparison.py | reverse_solver.py"]
+        S4["red_team.py | drift_observatory.py | engine_race.py | challenges.py"]
+    end
+
+    subgraph OBS["Governance & Simulated OMS"]
+        O1["observatory.py | reporting.py (CSV & PDF 1.4)"]
+        O2["autopsy.py | time_machine.py | trade_ticket.py"]
+    end
+
+    subgraph CORE["Deterministic Calculation Core"]
+        DSL["schema.py + rounding.py (No float money)"]
+        CAL["calendars.py + daycount.py + schedule.py"]
+        DEC["pricing.py — Decimal(prec=28) Reference"]
+        INT["batch.py — Int64 (10^8) NumPy Batch"]
+        DSL --> CAL
+        CAL --> DEC
+        CAL --> INT
+    end
+
+    DATA["data/ & datasets/ (JSON/YAML/CSV)"] --> DSL
+```
+
+### Dual-Engine Valuation & Boundary Reconciliation Flow
+
+```mermaid
+flowchart LR
+    IN["JSON/YAML Term Sheet + Market Quote"] --> PARSE["Strict Decimal Parse (rejects float)"]
+    PARSE --> SCHED["Schedule + Day-Count + Holiday Roll"]
+    SCHED --> REF["Decimal(prec=28) Exact Engine"]
+    SCHED --> VEC["Int64 (1e-8) Matrix Pack -> NumPy"]
+    REF --> BOUND["Boundary Rounding (clean = dirty - accrued)"]
+    VEC --> PARITY["Parity Gate (|Decimal - Int64| <= 1e-6)"]
+    REF --> PARITY
+    BOUND --> HASH["SHA-256 Audit Snapshot + Explain Trace"]
+```
 
 1. **Term-Sheet DSL (`src/schema.py`)** validates JSON/YAML contracts (no Python `float` money via `src/rounding.py`).
 2. **Schedule & Conventions (`calendars.py`, `daycount.py`, `schedule.py`)** apply holiday rolls, ICMA Rule 251 / ISDA fractions, and ex-coupon rules.
