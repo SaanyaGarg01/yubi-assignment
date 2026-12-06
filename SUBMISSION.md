@@ -1,8 +1,7 @@
 **Submission Header:** Problem 1 — High-Precision Bond Pricing Engine
-**Candidate Name:** [Fill Full Name] (GitHub: `SaanyaGarg01`)
-**Institution & Roll Identifier:** [Fill College Name | Roll Number]
+**Candidate Name:** Saanya Garg (GitHub: `SaanyaGarg01`)
+**Institution & Roll Identifier:** [VIT BHOPAL UNIVERSITY | 23BCE11295 ]
 **GitHub Repository Link:** https://github.com/SaanyaGarg01/yubi-assignment
-**Target Commit Hash:** [Update with final Commit SHA before 5:00 PM IST freeze]
 
 ## 1. Problem Definition
 Institutional fixed-income pricing requires exact deterministic cash-flow generation, complex day-count, holiday, stub, and ex-coupon conventions, option-adjusted risk metrics, primary-market demand elasticity, and high-throughput batch processing—while prohibiting binary floating-point drift on money and guaranteeing strict clean-plus-accrued reconciliation.
